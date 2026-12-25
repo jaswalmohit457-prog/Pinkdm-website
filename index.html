@@ -946,6 +946,17 @@
       </div>
     </div>
   </section>
+<section id="contact"><div class="wrap" style="max-width:640px;margin:0 auto;padding:40px 22px">
+<h2>Contact PinkDM</h2><p>Fill this form and send it to us on Instagram DM @pinkdm.</p>
+<form id="cform" style="display:grid;gap:12px">
+<input required placeholder="Your name" id="cn" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px">
+<input required placeholder="Email or phone" id="ce" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px">
+<input placeholder="Instagram username" id="ci" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px">
+<select id="ct" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px"><option>Pricing</option><option>Connection help</option><option>Refund</option><option>Data deletion</option><option>Other</option></select>
+<textarea required placeholder="Your message" id="cm" rows="4" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px"></textarea>
+<button class="btn" type="submit">Copy message &amp; DM @pinkdm</button>
+<p id="cok" style="color:#d81b74"></p></form></div></section>
+<script>document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const t=`PinkDM Contact\nName: ${cn.value}\nReply to: ${ce.value}\nInstagram: ${ci.value}\nTopic: ${ct.value}\nMessage: ${cm.value}`;try{await navigator.clipboard.writeText(t);cok.textContent='Message copied — now paste it in Instagram DM to @pinkdm.'}catch(_){cok.textContent=t}})</script>
 </main>
 
 <footer>
