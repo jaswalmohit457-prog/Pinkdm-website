@@ -1500,5 +1500,55 @@ m.style.display='flex';}},true);
  });
 })();
 </script>
+
+<style>
+#pdmPlanOverlay{display:none;position:fixed;inset:0;background:rgba(30,5,20,.55);backdrop-filter:blur(4px);z-index:9998;align-items:center;justify-content:center;padding:16px}
+#pdmPlanOverlay.open{display:flex}
+#pdmPlanCard{background:#fff;border-radius:24px;max-width:440px;width:100%;padding:28px;box-shadow:0 24px 60px rgba(236,72,153,.35);animation:pdmIn .25s ease;max-height:92vh;overflow:auto}
+#pdmPlanCard h3{margin:0 0 4px;font-size:22px;color:#831843}
+#pdmPlanCard>p{color:#9d6b82;margin:0 0 18px;font-size:14px}
+.pdm-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;border:2px solid #fbcfe8;border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer}
+.pdm-plan.sel{border-color:#ec4899;background:#fdf2f8}
+.pdm-plan b{color:#831843;font-size:16px}
+.pdm-plan small{display:block;color:#9d6b82;margin-top:3px;font-size:13px}
+.pdm-plan .price{font-weight:800;color:#db2777;white-space:nowrap;text-align:right}
+.pdm-plan .price small{color:#9d6b82;font-weight:600}
+#pdmPlanGo{width:100%;margin-top:8px;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+#pdmPlanCancel{width:100%;margin-top:10px;padding:10px;border:0;background:none;color:#9d6b82;font-size:15px;cursor:pointer}
+</style>
+<div id="pdmPlanOverlay"><div id="pdmPlanCard">
+<h3>🎀 Choose your plan</h3><p>Pick a plan first — then connect your Instagram.</p>
+<div class="pdm-plan sel" data-plan="free"><div><b>Free</b><small>1 account · 1 keyword · unlimited Reels &amp; posts</small></div><div class="price">₹0</div></div>
+<div class="pdm-plan" data-plan="creator"><div><b>Creator ⭐</b><small>Unlimited keywords · Story &amp; DM triggers · follow-to-unlock · no branding</small></div><div class="price">₹59<small>first month, then ₹199/mo</small></div></div>
+<div class="pdm-plan" data-plan="business_1m"><div><b>Business</b><small>10 Instagram accounts · everything in Creator</small></div><div class="price">₹999<small>per month</small></div></div>
+<button id="pdmPlanGo">Continue free &amp; connect Instagram</button>
+<button id="pdmPlanCancel">Cancel</button>
+</div></div>
+<script>
+(function(){
+ var ov=document.getElementById('pdmPlanOverlay'),go=document.getElementById('pdmPlanGo'),sel='free';
+ var LABEL={free:'Continue free & connect Instagram',creator:'Pay ₹59 & connect Instagram',business_1m:'Pay ₹999 & connect Instagram'};
+ document.querySelectorAll('.pdm-plan').forEach(function(c){c.addEventListener('click',function(){
+  document.querySelectorAll('.pdm-plan').forEach(function(x){x.classList.remove('sel');});
+  c.classList.add('sel');sel=c.dataset.plan;go.textContent=LABEL[sel];
+ });});
+ document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-connect]');
+  if(b){e.preventDefault();e.stopImmediatePropagation();ov.classList.add('open');}
+ },true);
+ document.getElementById('pdmPlanCancel').addEventListener('click',function(){ov.classList.remove('open');});
+ ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('open');});
+ go.addEventListener('click',function(){
+  ov.classList.remove('open');
+  if(sel==='free'){
+   var co=document.getElementById('connectOverlay');
+   if(co){co.classList.add('open');var n=document.getElementById('connectNotice');if(n)n.style.display='none';}
+  }else{
+   var btn=document.querySelector('[data-pay="'+sel+'"]');
+   if(btn)btn.click();
+  }
+ });
+})();
+</script>
 </body>
 </html>
