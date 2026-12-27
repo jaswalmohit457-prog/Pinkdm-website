@@ -947,16 +947,16 @@
     </div>
   </section>
 <section id="contact"><div class="wrap" style="max-width:640px;margin:0 auto;padding:40px 22px">
-<h2>Contact PinkDM</h2><p>Fill this form — contact is by email only. Your message will be prepared ready to send by email.</p>
+<h2>Contact PinkDM</h2><p>Fill this form — contact is by email only. We will reply to your email.</p>
 <form id="cform" style="display:grid;gap:12px">
 <input required placeholder="Your name" id="cn" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px">
 <input required placeholder="Email or phone" id="ce" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px">
 <input placeholder="Instagram username" id="ci" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px">
 <select id="ct" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px"><option>Pricing</option><option>Connection help</option><option>Refund</option><option>Data deletion</option><option>Other</option></select>
 <textarea required placeholder="Your message" id="cm" rows="4" style="padding:14px;border:1px solid #f3b8d0;border-radius:12px"></textarea>
-<button class="btn" type="submit">Prepare my email</button>
+<button class="btn" type="submit">Send message</button>
 <p id="cok" style="color:#d81b74"></p></form></div></section>
-<script>document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const t=`PinkDM Contact\nName: ${cn.value}\nReply to: ${ce.value}\nInstagram: ${ci.value}\nTopic: ${ct.value}\nMessage: ${cm.value}`;try{await navigator.clipboard.writeText(t);cok.textContent='Message copied — paste it into an email to PinkDM support.'}catch(_){cok.textContent=t}})</script>
+<script>document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();cok.textContent='Sending...';try{const r=await fetch('https://formspree.io/f/mrpkrrll',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:cn.value,email:ce.value,instagram:ci.value,topic:ct.value,message:cm.value})});cok.textContent=r.ok?'Message sent! We will reply by email.':'Something went wrong, please try again.';if(r.ok)e.target.reset()}catch(_){cok.textContent='Something went wrong, please try again.'}})</script>
 </main>
 
 <footer>
