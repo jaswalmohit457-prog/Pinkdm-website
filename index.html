@@ -1492,6 +1492,7 @@ m.style.display='flex';}},true);
     },
     modal:{ondismiss:function(){payBtn.disabled=false;payBtn.textContent='Pay securely';}}};
    if(isSub){opts.subscription_id=d.subscription_id;}else{opts.amount=d.amount;opts.currency=d.currency;opts.order_id=d.order_id;}
+   if(isSub&&d.short_url){window.location.href=d.short_url;return;}
    var rzp=new Razorpay(opts);
    rzp.on('payment.failed',function(){showErr('Payment failed. Please try again.');payBtn.disabled=false;payBtn.textContent='Pay securely';});
    rzp.open();
