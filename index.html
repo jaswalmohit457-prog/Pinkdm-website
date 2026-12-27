@@ -1480,7 +1480,7 @@ m.style.display='flex';}},true);
   if(!ig)return showErr('Please enter your Instagram username.');
   payBtn.disabled=true;payBtn.textContent='Please wait...';errEl.style.display='none';
   try{
-   var isSub=false;
+   var isSub=(currentPlan==='creator_1m');
    var r=await fetch('https://pinkdm-backend.onrender.com/api/'+(isSub?'create-subscription':'create-order'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:currentPlan,email:email,instagram:ig})});
    var d=await r.json();if(!r.ok)throw new Error(d.error||'Payment unavailable. Please try again.');
    var opts={key:d.key_id,name:'PinkDM',description:LABELS[currentPlan],prefill:{email:email},theme:{color:'#ec4899'},
