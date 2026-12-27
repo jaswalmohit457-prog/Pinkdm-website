@@ -1430,33 +1430,74 @@ m.querySelector('#upCreator').onclick=()=>{m.remove();document.getElementById('p
 m.style.display='flex';}},true);
 </script>
 
+
+<style>
+#pdmOverlay{display:none;position:fixed;inset:0;background:rgba(30,5,20,.55);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;padding:16px}
+#pdmOverlay.open{display:flex}
+#pdmCard{background:#fff;border-radius:24px;max-width:420px;width:100%;padding:28px;box-shadow:0 24px 60px rgba(236,72,153,.35);font-family:inherit;animation:pdmIn .25s ease}
+@keyframes pdmIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+#pdmCard h3{margin:0 0 4px;font-size:22px;color:#831843}
+#pdmPlan{color:#ec4899;font-weight:700;margin:0 0 18px}
+#pdmCard label{display:block;font-size:13px;font-weight:600;color:#6b4257;margin:14px 0 6px}
+#pdmCard input{width:100%;box-sizing:border-box;padding:13px 14px;border:2px solid #fbcfe8;border-radius:14px;font-size:16px;outline:none}
+#pdmCard input:focus{border-color:#ec4899}
+#pdmPay{width:100%;margin-top:22px;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+#pdmPay:disabled{opacity:.6}
+#pdmCancel{width:100%;margin-top:10px;padding:10px;border:0;background:none;color:#9d6b82;font-size:15px;cursor:pointer}
+#pdmNote{font-size:12px;color:#9d6b82;text-align:center;margin:14px 0 0}
+#pdmErr{display:none;background:#fef2f2;color:#b91c1c;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
+</style>
+<div id="pdmOverlay"><div id="pdmCard">
+<h3>🎀 PinkDM</h3><p id="pdmPlan"></p>
+<label>Email address</label><input id="pdmEmail" type="email" placeholder="you@example.com" autocomplete="email">
+<label>Instagram username</label><input id="pdmIg" type="text" placeholder="yourusername" autocomplete="off">
+<div id="pdmErr"></div>
+<button id="pdmPay">Pay securely</button>
+<button id="pdmCancel">Cancel</button>
+<p id="pdmNote">Secure payment by Razorpay · UPI, cards &amp; netbanking accepted</p>
+</div></div>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-document.querySelectorAll('[data-pay]').forEach(function(btn){
- btn.addEventListener('click', async function(){
-  var plan=btn.dataset.pay;
-  if(plan==='creator'){ var price=(document.getElementById('creatorPrice').textContent||'59').replace(/[^0-9]/g,''); plan={'59':'creator_1m','349':'creator_2m','899':'creator_6m','1499':'creator_12m'}[price]||'creator_1m'; }
-  var email=prompt('Your email address (for your PinkDM account):'); if(!email) return;
-  var ig=prompt('Your Instagram username (without @):'); if(!ig) return;
-  btn.disabled=true; var old=btn.textContent; btn.textContent='Please wait...';
-  try{
-   var isSub=(plan==='creator_1m');
-   var r=await fetch('https://pinkdm-backend.onrender.com/api/'+(isSub?'create-subscription':'create-order'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:plan,email:email,instagram:ig})});
-   var d=await r.json(); if(!r.ok) throw new Error(d.error||'Payment unavailable');
-   var opts={key:d.key_id,name:'PinkDM',description:isSub?'PinkDM Creator - first month Rs 59, then Rs 199/month auto-renew':'PinkDM '+plan.replace('_',' '),prefill:{email:email},theme:{color:'#ec4899'},
-    handler: async function(resp){
-     var v=await fetch('https://pinkdm-backend.onrender.com/api/'+(isSub?'verify-subscription':'verify-payment'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign(resp,{plan:plan,email:email,instagram:ig}))});
-     var vd=await v.json();
-     alert(vd.verified ? 'Payment successful! Your PinkDM plan is being activated. We will email you the next steps.' : 'Payment received but verification failed. Please contact us with payment ID: '+resp.razorpay_payment_id);
-    }};
-   if(isSub){ opts.subscription_id=d.subscription_id; } else { opts.amount=d.amount; opts.currency=d.currency; opts.order_id=d.order_id; }
-   var rzp=new Razorpay(opts);
-   rzp.on('payment.failed',function(){ alert('Payment failed. Please try again.'); });
-   rzp.open();
-  }catch(e){ alert(e.message); }
-  btn.disabled=false; btn.textContent=old;
+(function(){
+ var overlay=document.getElementById('pdmOverlay'),planEl=document.getElementById('pdmPlan'),
+ emailEl=document.getElementById('pdmEmail'),igEl=document.getElementById('pdmIg'),
+ payBtn=document.getElementById('pdmPay'),errEl=document.getElementById('pdmErr'),currentPlan=null;
+ var LABELS={creator_1m:'Creator Plan — first month ₹59, then ₹199/month',creator_2m:'Creator Plan — 2 months ₹349',creator_6m:'Creator Plan — 6 months ₹899',creator_12m:'Creator Plan — 1 year ₹1,499',business_1m:'Business Plan — ₹999/month'};
+ function showErr(m){errEl.textContent=m;errEl.style.display='block';}
+ document.querySelectorAll('[data-pay]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   var plan=btn.dataset.pay;
+   if(plan==='creator'){var price=(document.getElementById('creatorPrice').textContent||'59').replace(/[^0-9]/g,'');plan={'59':'creator_1m','349':'creator_2m','899':'creator_6m','1499':'creator_12m'}[price]||'creator_1m';}
+   currentPlan=plan;planEl.textContent=LABELS[plan]||plan;errEl.style.display='none';
+   overlay.classList.add('open');setTimeout(function(){emailEl.focus();},80);
+  });
  });
-});
+ document.getElementById('pdmCancel').addEventListener('click',function(){overlay.classList.remove('open');});
+ overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.classList.remove('open');});
+ payBtn.addEventListener('click',async function(){
+  var email=emailEl.value.trim(),ig=igEl.value.trim().replace(/^@/,'');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return showErr('Please enter a valid email address.');
+  if(!ig)return showErr('Please enter your Instagram username.');
+  payBtn.disabled=true;payBtn.textContent='Please wait...';errEl.style.display='none';
+  try{
+   var isSub=(currentPlan==='creator_1m');
+   var r=await fetch('https://pinkdm-backend.onrender.com/api/'+(isSub?'create-subscription':'create-order'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:currentPlan,email:email,instagram:ig})});
+   var d=await r.json();if(!r.ok)throw new Error(d.error||'Payment unavailable. Please try again.');
+   var opts={key:d.key_id,name:'PinkDM',description:LABELS[currentPlan],prefill:{email:email},theme:{color:'#ec4899'},
+    handler:async function(resp){
+     var v=await fetch('https://pinkdm-backend.onrender.com/api/'+(isSub?'verify-subscription':'verify-payment'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign(resp,{plan:currentPlan,email:email,instagram:ig}))});
+     var vd=await v.json();
+     overlay.classList.remove('open');
+     alert(vd.verified?'🎉 Payment successful! Your PinkDM plan is being activated. Next steps will be emailed to '+email:'Payment received but verification failed. Please contact us with payment ID: '+resp.razorpay_payment_id);
+    },
+    modal:{ondismiss:function(){payBtn.disabled=false;payBtn.textContent='Pay securely';}}};
+   if(isSub){opts.subscription_id=d.subscription_id;}else{opts.amount=d.amount;opts.currency=d.currency;opts.order_id=d.order_id;}
+   var rzp=new Razorpay(opts);
+   rzp.on('payment.failed',function(){showErr('Payment failed. Please try again.');payBtn.disabled=false;payBtn.textContent='Pay securely';});
+   rzp.open();
+  }catch(e){showErr(e.message);payBtn.disabled=false;payBtn.textContent='Pay securely';}
+ });
+})();
 </script>
 </body>
 </html>
